@@ -1,0 +1,26 @@
+import React, { useMemo, useState } from "react";
+import { Calendar } from "react-calendar";
+import "react-calendar/dist/Calendar.css";
+
+export default function App() {
+  const PRICES = {
+    lowSeasonNight: 80,
+    highSeasonNight: 115,
+    weeklyDisc: 0.1,
+    fortnightDisc: 0.15,
+    monthlyDisc: 0.2,
+    cleaningFee: 60,
+    unlimitedMilesPerDay: 20
+  };
+  const [season, setSeason] = useState("high");
+  const [nights, setNights] = useState(7);
+  const [unlimitedMiles, setUnlimitedMiles] = useState(false);
+
+  const estimate = useMemo(() => {
+    const nightRate = season === "high" ? PRICES.highSeasonNight : PRICES.lowSeasonNight;
+    let base = nightRate * nights;
+    if (nights >= 28) base *= 1 - PRICES.monthlyDisc;
+    else if (nights >= 14) base *= 1 - PRICES.fortnightDisc;
+    else if (nights >= 7) base *= 1 - PRICES.weeklyDisc;
+    const extras = PRICES.cleaningFee + (unlimitedMiles ? PRICES.unlimitedMilesPerDay * nights : 0);
+    return { nightRate, base, extras, total: Math.roun
